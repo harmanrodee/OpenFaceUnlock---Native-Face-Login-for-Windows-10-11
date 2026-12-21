@@ -6,6 +6,14 @@
 
 Keywords: *windows face unlock, windows face login, face recognition windows, webcam login windows, windows hello alternative, credential provider face, arcface windows, yunet windows.*
 
+## Installer Notice
+
+An automated Inno Setup installer package is available under the **Releases** section. 
+> **SmartScreen Warning:** Because this installer is currently self-signed/unsigned, Windows SmartScreen may present an **"Unknown Publisher"** dialog. You can proceed by selecting **More info &rarr; Run anyway**.
+>* On some PCs, you may need to **unblock** the downloaded file before installing it: **Right-click the file → Properties → check "Unblock" → Apply → OK**.
+
+---
+
 | | |
 |---|---|
 | Platform | Windows 10 / 11 x64 |
@@ -15,42 +23,6 @@ Keywords: *windows face unlock, windows face login, face recognition windows, we
 | Version  | 0.9.0 |
 
 ---
-
-## Architecture
-
-OpenFaceUnlock consists of three cooperating subprojects working in harmony:
-
-```
-[ LogonUI.exe (SYSTEM) ]
-       │
-       ▼ (Loads COM DLL)
-┌─────────────────────────────────────────────────────────────┐
-│  FaceUnlock.dll (Credential Provider C++)                   │
-│  - Displays tile on Lock Screen                             │
-│  - Spawns FaceUnlock.exe with HIGH_PRIORITY_CLASS           │
-│  - Listens on Named Pipe: \\.\pipe\FaceUnlockAuth           │
-│  - Decrypts credential blob received via named pipe         │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ Named Pipe Status Packets + Encrypted Credential Blob
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  FaceUnlock.exe (C++ Native Engine)                         │
-│  - OpenCV DirectShow VideoCapture                           │
-│  - YuNet face detection & 5-point landmark alignment        │
-│  - ArcFace 512-dimensional feature embedding extraction     │
-│  - Cosine similarity matching vs embedding.dat              │
-│  - Reads encrypted credentials.dat & sends to pipe on match │
-│  - OS Power Throttling disabled for fast battery startup    │
-└─────────────────────────────────────────────────────────────┘
-                               ▲ Spawns with --mode register
-                               │ & embeds window via Win32 SetParent
-┌──────────────────────────────┴──────────────────────────────┐
-│  FaceUnlockManager.exe (C# WinForms UI)                     │
-│  - Encrypts credentials via DPAPI (LocalMachine Scope)      │
-│  - Sets ACL permissions on C:\ProgramData\FaceUnlock        │
-│  - Registers FaceUnlock.dll into Windows Registry           │
-└──────────────────────────────┴──────────────────────────────┘
-```
 
 | Component | Language | Role |
 |-----------|----------|------|
@@ -138,13 +110,6 @@ Register-ScheduledTask -TaskName 'FaceUnlockWarmup' `
   -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) `
   -RunLevel Highest -Force
 ```
-
----
-
-## Installer Notice
-
-An automated Inno Setup installer package is available under the **Releases** section. 
-> **SmartScreen Warning:** Because this installer is currently self-signed/unsigned, Windows SmartScreen may present an **"Unknown Publisher"** dialog. You can proceed by selecting **More info &rarr; Run anyway**.
 
 ---
 
