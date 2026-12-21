@@ -26,8 +26,8 @@
 
 //Face Authentication globals
 bool g_faceAuthenticated = false;
-static wchar_t g_faceUsername[128] = L"";
-static wchar_t g_facePassword[128] = L"";
+static wchar_t g_faceUsername[256] = L"";
+static wchar_t g_facePassword[256] = L"";
 static std::vector<BYTE> g_credentialBlob;
 static std::wstring g_faceStatus = L"";
 static CSampleCredential* g_activeCredential = nullptr;
@@ -81,7 +81,7 @@ void HandlePacket(const AuthPacket& packet)
         g_faceStatus = L"Face recognized";
         g_faceAuthenticated = packet.authenticated;
         g_credentialBlob.assign(packet.credentialBlob, packet.credentialBlob + packet.credentialBlobSize);
-        bool success = DecryptCredentialBlob(g_credentialBlob, g_faceUsername, 128, g_facePassword, 128);
+        bool success = DecryptCredentialBlob(g_credentialBlob, g_faceUsername, ARRAYSIZE(g_faceUsername), g_facePassword, ARRAYSIZE(g_facePassword));
 
         if (!success) {
             g_faceAuthenticated = false;

@@ -308,6 +308,16 @@ static bool registerFace(cv::Mat face_mat, std::string path) {
 	return false;
 }
 
+static std::wstring AnsiToWide(const std::string& str)
+{
+	if (str.empty()) return L"";
+	int sizeNeeded = MultiByteToWideChar(CP_ACP, 0, str.c_str(), (int)str.size(), NULL, 0);
+	if (sizeNeeded <= 0) return L"";
+	std::wstring result(sizeNeeded, 0);
+	MultiByteToWideChar(CP_ACP, 0, str.c_str(), (int)str.size(), &result[0], sizeNeeded);
+	return result;
+}
+
 static bool checkArguments(int argc, char* argv[])
 {
 	std::map<std::string, std::string> args;
@@ -337,18 +347,44 @@ static bool checkArguments(int argc, char* argv[])
 					return false;
 				}
 
-				std::wstring wstr_user(str_user.begin(), str_user.end());
-				std::wstring wstr_pass(str_pass.begin(), str_pass.end());
+				std::wstring wstr_user = AnsiToWide(str_user);
+				std::wstring wstr_pass = AnsiToWide(str_pass);
 				
 				HANDLE tokenHandle = nullptr;
-				BOOL logonSuccess = LogonUserW(
-					wstr_user.c_str(),
-					NULL,
-					wstr_pass.c_str(),
-					LOGON32_LOGON_NETWORK,
-					LOGON32_PROVIDER_DEFAULT,
-					&tokenHandle
-				);
+				BOOL logonSuccess = FALSE;
+
+				if (str_user.find('@') != std::string::npos) {
+					logonSuccess = LogonUserW(
+						wstr_user.c_str(),
+						L"MicrosoftAccount",
+						wstr_pass.c_str(),
+						LOGON32_LOGON_INTERACTIVE,
+						LOGON32_PROVIDER_DEFAULT,
+						&tokenHandle
+					);
+					if (!logonSuccess) {
+						logonSuccess = LogonUserW(
+							wstr_user.c_str(),
+							NULL,
+							wstr_pass.c_str(),
+							LOGON32_LOGON_INTERACTIVE,
+							LOGON32_PROVIDER_DEFAULT,
+							&tokenHandle
+						);
+					}
+				}
+				else {
+					logonSuccess = LogonUserW(
+						wstr_user.c_str(),
+						NULL,
+						wstr_pass.c_str(),
+						LOGON32_LOGON_NETWORK,
+						LOGON32_PROVIDER_DEFAULT,
+						&tokenHandle
+					);
+				}
+
+
 				if (!logonSuccess) {
 					if (is_debug) std::cout << "Logon failed. Error: "
 						<< GetLastError()

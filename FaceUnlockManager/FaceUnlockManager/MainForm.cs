@@ -124,7 +124,7 @@ namespace FaceUnlockManager
             TimeBeginPeriod(1);
             InitializeComponent();
             LabelVersion.Text = $"Version: {version}";
-            LabelAccName.Text = $"User : {localUserName}";
+            LabelAccName.Text = $"User : {Environment.UserName}";
             UpdateFormStates();
 
             // Clean up the FaceUnlockFirstStart scheduled task after it runs once on reboot
@@ -199,6 +199,31 @@ namespace FaceUnlockManager
                     ShowToast("Incorrect Password", "error");
                     LabelAttemptWarn.Visible = true;
                     LabelAttemptWarn.Text = $"{remainingPassAttempt} attempts remaining";
+
+                    if (UserAuth.GetCurrentAccountType() == AccountType.MicrosoftAccount) {
+                        if (UserAuth.IsPasswordlessOnlyEnabled()) {
+                            MessageBox.Show(
+                                //"Windows is currently set to 'Only allow Windows Hello sign-in for Microsoft accounts'.\n\n" +
+                                //"To use Face Unlock with a Microsoft Account:\n" +
+                                //"1. Open Windows Settings > Accounts > Sign-in options.\n" +
+                                //"2. Turn OFF 'For improved security, only allow Windows Hello sign-in for Microsoft accounts on this device'.\n" +
+                                //"3. Lock your PC and sign in once using your Microsoft Account password (not PIN), then try again.",
+                                //"Microsoft Account Sign-In Blocked",
+                                "Please enter your Microsoft Account password (not your Windows Hello PIN).\n\n" +
+                                "If your Microsoft Account password is correct and still fails, lock your PC and sign in once with your Microsoft Account password so Windows caches it.",
+                                "Microsoft Account Verification Failed",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                        }
+                        else {
+                            MessageBox.Show(
+                                "Please enter your Microsoft Account password (not your Windows Hello PIN).\n\n" +
+                                "If your Microsoft Account password is correct and still fails, lock your PC and sign in once with your Microsoft Account password so Windows caches it.",
+                                "Microsoft Account Verification Failed",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                        }
+                    }
                 }
                 BtnPassPnlConf.Enabled = true;
                 UpdateFormStates();
